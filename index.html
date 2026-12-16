@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARL</title>
+<meta name="theme-color" content="#0f47af">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+:root{color-scheme:dark;
+  --paper:#000;--panel:#121212;--ink:#f5f0e6;--edge:#f5f0e6;--mute:#b8b8b8;
+  --yel:#ffd23f;--red:#ef3e36;--cyan:#17bebb}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.6 "Comic Neue","Comic Sans MS",sans-serif;overflow-x:clip;
+  background:#000}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,h3,.bang{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pnl{background:var(--panel);border:3px solid var(--edge);box-shadow:6px 6px 0 var(--edge);border-radius:4px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<style>
+.top{padding:10px max(5vw,16px);background:#0f47af;border-bottom:6px solid #fff;box-shadow:0 6px 0 #0f47af;position:sticky;top:0;z-index:6}
+.brand{display:inline-block;line-height:44px;text-decoration:none;color:#fff;font:28px/1 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.brand svg{width:38px;height:38px;vertical-align:middle;margin-right:8px}
+.top:after{content:"";display:table;clear:both}
+.btn-c{display:inline-block;vertical-align:middle;text-align:center;min-height:44px;padding:11px 18px;border:3px solid #111;border-radius:4px;background:#fff;color:#111;
+  font:20px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;text-decoration:none;box-shadow:4px 4px 0 #111;transition:transform .12s,box-shadow .12s;cursor:pointer}
+.btn-c:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #111;color:#111}
+.btn-c:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+.btn-c.red{background:var(--red);color:#fff}
+.topbtns{float:right;white-space:nowrap}
+.topbtns .btn-c{margin-left:8px}
+@media(max-width:600px){.top .btn-c{font-size:16px;padding:12px 10px;min-height:44px;box-shadow:3px 3px 0 #111}.brand{font-size:24px}.brand svg{width:32px;height:32px}}.btn-c.cyan{background:var(--cyan)}
+</style>
+<header class="top">
+  <a class="brand" href="#home" aria-label="Library home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="20" r="15" fill="#fff7e0"/><circle cx="26" cy="16" r="13" fill="#111"/><circle cx="12" cy="24" r="2" fill="#111" opacity=".25"/><circle cx="15" cy="15" r="1.4" fill="#111" opacity=".25"/></svg>
+    <span id="brandName">ARL</span>
+  </a>
+  <div class="topbtns"><a class="btn-c" id="acctBtn" href="#account" style="color:#0f47af" hidden>Sign in</a>
+  <button class="btn-c" id="installBtn" style="color:#0f47af" hidden>Get the app</button></div>
+</header>
+
+<main id="view" aria-live="polite"></main>
+
+<style>
+.mast{display:table;width:100%;table-layout:fixed}
+.mast>div,.mast>svg{display:table-cell;vertical-align:middle}
+.mast>div{width:55%;padding-right:clamp(20px,4vw,48px)}
+.mast h1{font-size:clamp(64px,11vw,132px);margin:0;letter-spacing:.06em;width:fit-content;
+  background:linear-gradient(#0f47af 0 36%,#fff 36% 64%,#0f47af 64%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:3px #fff;filter:drop-shadow(5px 5px 0 #0f47af) drop-shadow(0 0 18px rgba(15,71,175,.55))}
+.mast .by{font:26px/1.1 Bangers,Impact,sans-serif;color:var(--red);margin:10px 0 0;letter-spacing:.04em}
+.bubble{position:relative;background:#fff;color:#111;border:3px solid #111;border-radius:28px;padding:16px 20px;max-width:30ch;font-weight:700;margin-top:22px}
+.bubble::after{content:"";position:absolute;left:36px;bottom:-22px;border:12px solid transparent;border-top:12px solid #111;border-left:12px solid #111}
+.hero-art{max-width:440px;width:100%;height:auto;overflow:visible}
+.swing{transform-origin:200px 0;transform-box:view-box;animation:swing 6s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.chips{margin:28px 0 18px}
+.chips .chip{display:inline-block;margin:0 10px 10px 0}
+.chip{min-height:44px;padding:6px 16px;border:3px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--ink);font:19px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.chip[aria-pressed=true]{background:var(--red);color:#fff}
+.case{margin-top:44px}
+.case .sh{margin-bottom:clamp(44px,5vw,60px)}
+.sh{position:relative;padding:40px clamp(12px,2.5vw,26px) 0;background:var(--sc);border:4px solid var(--edge);box-shadow:8px 8px 0 var(--edge);border-radius:4px;
+  background-image:radial-gradient(rgba(0,0,0,.14) 1.3px,transparent 1.6px);background-size:10px 10px}
+.lbl{position:absolute;top:-24px;left:16px;z-index:4;background:#fff;color:#111;border:3px solid #111;padding:6px 18px 4px;font:clamp(24px,3vw,32px)/1 Bangers,Impact,sans-serif;letter-spacing:.05em;transform:rotate(-2deg);box-shadow:4px 4px 0 #111}
+.lbl small{font:700 13px/1 "Comic Neue",sans-serif;letter-spacing:0;margin-left:10px;color:#555;vertical-align:middle}
+.row{white-space:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 8px 0;scrollbar-width:thin}
+.row .slot{display:inline-block;vertical-align:bottom;white-space:normal;width:clamp(124px,14vw,160px);margin-right:clamp(14px,2vw,24px);scroll-snap-align:start}
+.ledge{height:22px;margin:0 calc(-1*clamp(12px,2.5vw,26px));background:linear-gradient(#3a2414 0 5px,#5c3a20 5px 15px,#2a190d 15px);border-top:3px solid #111}
+.ph .cv{filter:saturate(.35) brightness(.8)}
+.ph .cv .t{font-size:clamp(18px,2vw,22px)}
+.ph .cv::after{content:"";position:absolute;inset:8px;border:2px dashed rgba(255,255,255,.5);border-radius:2px}
+.issue{display:block;transform-origin:bottom center;text-decoration:none;color:inherit;transition:transform .18s}
+.slot:nth-child(3n+1) .issue{transform:rotate(-2deg)}.slot:nth-child(3n+2) .issue{transform:rotate(1.5deg)}.slot:nth-child(3n) .issue{transform:rotate(-.5deg)}
+.slot .issue:hover,.slot .issue:focus-visible{transform:rotate(0) scale(1.05)}
+.issue:hover,.issue:focus-visible{transform:rotate(0) scale(1.05);z-index:2}
+.cv{aspect-ratio:2/3;position:relative;overflow:hidden;border:3px solid #111;box-shadow:6px 6px 0 #111;border-radius:3px;color:#fff;display:block;padding:12px}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.22) 1.2px,transparent 1.5px) 0 0/8px 8px;pointer-events:none}
+
+.cv .no{position:absolute;top:12px;left:12px;background:#fff;color:#111;border:2px solid #111;font:15px/1 Bangers,Impact,sans-serif;padding:4px 8px;letter-spacing:.05em}
+.cv .t{font:clamp(24px,2.8vw,32px)/0.95 Bangers,Impact,sans-serif;letter-spacing:.03em;text-shadow:2px 2px 0 #111,-1px -1px 0 #111}
+.cv .m{position:absolute;left:0;right:0;top:50%;margin-top:-26px;font-size:52px;text-align:center;line-height:1;text-shadow:3px 3px 0 #111}
+.cv .a{display:inline-block;margin-top:4px;font:700 12px/1.2 "Comic Neue",sans-serif;background:#111;padding:4px 6px}
+.cv .bot{position:absolute;left:12px;right:12px;bottom:12px}
+.burst{position:absolute;top:-12px;right:-12px;z-index:3;width:68px;height:68px;text-align:center;line-height:68px;font:17px/68px Bangers,Impact,sans-serif;color:#111;transform:rotate(12deg);
+  background:var(--yel);clip-path:polygon(50% 0,61% 18%,82% 8%,79% 31%,100% 38%,84% 54%,96% 74%,73% 75%,68% 98%,50% 84%,32% 98%,27% 75%,4% 74%,16% 54%,0 38%,21% 31%,18% 8%,39% 18%)}
+.slot{position:relative}
+.meta{margin-top:12px;font-weight:700;font-size:15px;background:var(--panel);border:2px solid var(--edge);padding:4px 8px;display:inline-block}
+.sec{font-size:clamp(34px,5vw,48px);margin:0 0 16px;color:var(--ink)}
+.cap{display:inline-block;background:var(--yel);color:#111;border:3px solid var(--edge);padding:4px 12px;font:700 15px/1.3 "Comic Neue",sans-serif}
+.cont{display:block;max-width:560px;margin-bottom:18px;padding:14px;text-decoration:none;color:var(--ink)}
+.cont .cv{float:left;width:70px;margin-right:16px;padding:6px}
+.cont .ctext{overflow:hidden}
+.cont:after{content:"";display:table;clear:both}.cont .cv .t,.cont .cv .a,.cont .cv .no{display:none}.cont .cv .m{font-size:28px}
+.empty{padding:24px;font-weight:700;text-align:center}
+.mrow{white-space:nowrap}
+.mrow b{display:inline-block;vertical-align:middle;margin-left:8px}
+.meter{display:inline-block;vertical-align:middle;width:calc(100% - 100px);height:14px;background:#000;border:3px solid var(--edge);border-radius:999px;overflow:hidden;min-width:80px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),#0f47af)}
+.pctb{position:absolute;left:8px;bottom:8px;z-index:3;background:var(--yel);color:#111;border:2px solid #111;font:16px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;padding:4px 7px;box-shadow:2px 2px 0 #111}
+.issue{position:relative}
+
+@media(max-width:700px){.mast,.mast>div,.mast>svg{display:block;width:100%;padding:0}.mast .hero-art{max-width:260px;margin:24px auto 0}}
+</style>
+
+<style>
+.bk>.cv{float:left;width:240px}
+.bkinfo{margin-left:calc(240px + clamp(22px,4vw,48px))}
+.bk:after{content:"";display:table;clear:both}
+.bk h1{font-size:clamp(42px,6vw,72px);margin:12px 0 4px}
+.chap{list-style:none;padding:0;margin:22px 0 0}
+.chap li{margin-bottom:10px}
+.chap a{display:block;position:relative;padding:14px 120px 14px 16px;min-height:52px;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--edge);box-shadow:4px 4px 0 var(--edge);font-weight:700;transition:transform .12s}
+.chap a:hover{transform:translate(-2px,-2px)}
+.chap .n{position:absolute;right:16px;top:50%;margin-top:-8px;font:16px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;color:var(--mute);white-space:nowrap}
+.chap .done{color:var(--red)}
+.back{display:inline-block;line-height:44px;font:20px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--ink);text-decoration:none}
+@media(max-width:600px){.bk>.cv{float:none;width:170px}.bkinfo{margin-left:0;margin-top:20px}}
+</style>
+
+<style>
+/* reader pages */
+.rd{max-width:1180px;margin:0 auto}
+.rbar{margin-bottom:14px}
+.rbar:after{content:"";display:table;clear:both}
+.rbar .back{float:left}
+.fsz{float:right}.fsz .btn-c{margin-left:8px;padding:6px 12px;min-width:48px}
+.tome{position:relative;background:#7a1f1a;border:3px solid #111;border-radius:6px 10px 10px 6px;padding:10px;box-shadow:8px 8px 0 #111}
+.leaf{position:relative;overflow:hidden;background:linear-gradient(90deg,#efe4c8,#fbf4e2 6%,#fbf4e2 94%,#efe4c8);border-radius:2px 6px 6px 2px;touch-action:pan-y;user-select:none}
+.leaf.spread{background:linear-gradient(90deg,#efe4c8,#fbf4e2 4%,#f6eccf 47%,#e2d4b0 50%,#f6eccf 53%,#fbf4e2 96%,#efe4c8)}
+.flow{height:var(--h,560px);column-fill:auto;padding-block:clamp(28px,5vh,48px) 44px;color:#2a2118;
+  font:var(--fs,19px)/1.7 Literata,Georgia,serif;transition:transform .45s cubic-bezier(.3,.7,.3,1);will-change:transform}
+.flow p{margin:0;text-indent:1.6em;text-align:justify;hyphens:auto}
+.flow .opener+p{text-indent:0}
+.page{padding:clamp(20px,4vw,40px)}
+.flow .opener+p::first-letter{float:left;font:700 3.4em/0.8 Literata,Georgia,serif;margin:6px 8px 0 0;color:#7a1f1a}
+.opener{text-align:center;margin:clamp(16px,6vh,56px) 0 32px;break-inside:avoid}
+.opener .num{font:600 15px/1 Literata,serif;letter-spacing:.25em;text-transform:uppercase;color:#7a1f1a}
+.opener h1{font:600 clamp(28px,4vw,38px)/1.15 Literata,Georgia,serif;margin:12px 0 0;color:#2a2118;letter-spacing:0;text-shadow:none}
+.opener .orn{display:block;margin-top:14px;color:#7a1f1a;font-size:20px;letter-spacing:.5em}
+.fin{text-align:center;margin-top:28px;font-style:italic;color:#6b5a44;text-indent:0!important}
+.pgno{position:absolute;bottom:12px;font:13px/1 Literata,serif;color:#6b5a44;pointer-events:none}
+.tap{position:absolute;top:0;bottom:0;width:22%;z-index:2;background:none;border:0;cursor:pointer}
+.tap.l{left:0}.tap.r{right:0}
+.turn{position:relative;text-align:center;margin-top:18px;min-height:50px}
+.turn #prev{position:absolute;left:0;top:0}.turn #next{position:absolute;right:0;top:0}
+.turn .cnt{display:inline-block;line-height:44px}
+.turn .cnt{font:20px/1 Bangers,Impact,sans-serif;letter-spacing:.05em}
+@media(max-width:600px){.turn .cnt{display:block;margin-bottom:10px}.turn #prev,.turn #next{position:static;width:48%;padding-inline:10px;font-size:18px}.turn #prev{float:left}.turn #next{float:right}.turn:after{content:"";display:table;clear:both}}
+.prog{height:10px;background:var(--panel);border:3px solid var(--edge);margin-top:14px;border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+</style>
+
+<style>
+.wp{min-height:100vh;background:var(--wpbg);color:var(--wpink)}
+.wp.t-light{--wpbg:#ffffff;--wpink:#222222;--wpmute:#6b6b6b;--wpline:#e5e5e5}
+.wp.t-sepia{--wpbg:#f6efdf;--wpink:#3b2f22;--wpmute:#7d6c58;--wpline:#e2d5ba}
+.wp.t-dark{--wpbg:#121212;--wpink:#e8e6e3;--wpmute:#9a9a9a;--wpline:#2c2c2c}
+.wpbar{position:sticky;top:0;z-index:5;background:var(--wpbg);border-bottom:1px solid var(--wpline);padding:8px max(4vw,12px);text-align:center}
+.wpback{float:left;width:44px;line-height:44px;font-size:24px;color:var(--wpink);text-decoration:none}
+.wpaa{float:right;width:44px;height:44px;border:1px solid var(--wpline);border-radius:8px;background:none;color:var(--wpink);font:600 18px Literata,Georgia,serif;cursor:pointer}
+.wpwho{margin:0 54px}
+.wpst{font:700 13px "Comic Neue",sans-serif;color:var(--wpmute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wpwho select{max-width:100%;border:0;background:var(--wpbg);color:var(--wpink);font:600 16px Literata,Georgia,serif;padding:2px 4px;min-height:28px;cursor:pointer}
+.wpline{position:absolute;left:0;right:0;bottom:-1px;height:3px}
+.wpline i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.wpset{background:var(--wpbg);border-bottom:1px solid var(--wpline);padding:10px;text-align:center}
+.wpset .grp{display:inline-block;margin:6px 12px;color:var(--wpmute);font-weight:700;font-size:14px}
+.wpset .grp span{margin-right:8px}
+.opt{min-width:44px;height:44px;margin:0 2px;padding:0 12px;border:1px solid var(--wpline);border-radius:8px;background:var(--wpbg);color:var(--wpink);font:700 15px "Comic Neue",sans-serif;cursor:pointer}
+.opt.on{border:2px solid var(--red)}
+.sw-light{background:#fff;color:#222}.sw-sepia{background:#f6efdf;color:#3b2f22}.sw-dark{background:#121212;color:#eee}
+.wpart{max-width:680px;margin:0 auto;padding:36px 20px 60px}
+.wpart.wide{max-width:1180px}
+.wpart.wide .wphead,.wpart.wide .wpend,.wpart.wide .wpcom{max-width:680px;margin-left:auto;margin-right:auto}
+.wphead{text-align:center;padding-bottom:24px;margin-bottom:30px;border-bottom:1px solid var(--wpline)}
+.wppart{font:700 13px "Comic Neue",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--wpmute)}
+.wphead h1{margin:8px 0 0;font:600 clamp(26px,4vw,36px)/1.25 Literata,Georgia,serif;color:var(--wpink);letter-spacing:0;text-shadow:none}
+.wpmeta,.wpby{margin-top:12px;color:var(--wpmute);font:700 14px "Comic Neue",sans-serif}
+.wpby .av{border-color:var(--wpline)}
+.wptext{font:var(--fs,19px)/1.85 Literata,Georgia,serif}
+.wptext p{margin:0 0 1.3em}
+.wptext p.c,.flow p.c{text-align:center;text-indent:0}
+.wptext hr,.flow hr{border:0;text-align:center;margin:2em 0}
+.wptext hr:after,.flow hr:after{content:"* * *";color:var(--wpmute);letter-spacing:.4em}
+.wp .fin{color:var(--wpmute)}
+.wpend{text-align:center;margin:44px 0 30px;padding-top:30px;border-top:1px solid var(--wpline)}
+.vote{min-height:48px;padding:10px 28px;border:2px solid var(--wpink);border-radius:999px;background:none;color:var(--wpink);font:700 17px "Comic Neue",sans-serif;cursor:pointer}
+.vote.on{background:var(--red);border-color:var(--red);color:#fff}
+.nextpart{display:block;max-width:440px;margin:22px auto 0;padding:16px 20px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font:700 18px "Comic Neue",sans-serif}
+.nextpart:hover{color:#fff;filter:brightness(1.08)}
+.nextpart small{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:4px}
+.wpcom h2{font:600 22px Literata,Georgia,serif;color:var(--wpink);margin:0 0 14px}
+.wpnote{color:var(--wpmute);font-weight:700}
+.wpnote a{color:var(--red)}
+.comform{margin-bottom:10px}.comform:after{content:"";display:table;clear:both}
+.comform .av,.com .av{float:left;margin-right:12px;border-color:var(--wpline)}
+.cfbody{overflow:hidden}
+.cfbody textarea{width:100%;min-height:90px;padding:12px;border:1px solid var(--wpline);border-radius:10px;background:var(--wpbg);color:var(--wpink);font:16px/1.5 "Comic Neue",sans-serif;resize:vertical}
+.btnp{margin-top:8px;min-height:44px;padding:10px 24px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 16px "Comic Neue",sans-serif;cursor:pointer}
+.com{padding:16px 0;border-top:1px solid var(--wpline)}.com:after{content:"";display:table;clear:both}
+.com .cb{overflow:hidden}
+.com .cn{font-weight:700}
+.com .ct{margin-left:8px;color:var(--wpmute);font-size:13px}
+.com p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.com .del{min-height:32px;padding:4px 0;border:0;background:none;color:var(--wpmute);font-size:13px;cursor:pointer}
+.wp .tome{margin-top:6px}
+.wp .turn .cnt{color:var(--wpmute);font-family:"Comic Neue",sans-serif;font-weight:700;font-size:16px;letter-spacing:0}
+.tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(92vw,440px);background:#fff;color:#111;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:14px 16px;z-index:9;font-weight:700}
+.story:after{content:"";display:table;clear:both}
+.scover{float:left;width:220px}
+.sinfo{margin-left:252px}
+.sinfo h1{font-size:clamp(40px,6vw,68px);margin:0 0 10px}
+.sby{font-weight:700;color:var(--mute)}
+.stats{margin-top:18px}
+.stats span{display:inline-block;text-align:center;margin-right:26px;padding-right:26px;border-right:2px solid #333}
+.stats span:last-child{border-right:0}
+.stats small{display:block;font-weight:700;color:var(--mute);font-size:14px}
+.stats b{display:block;font:30px/1.1 Bangers,Impact,sans-serif;letter-spacing:.04em}
+.cap+.cap{margin-left:8px}
+.tag{display:inline-block;margin:0 8px 8px 0;padding:5px 12px;border:2px solid var(--edge);border-radius:999px;font-weight:700;font-size:15px}
+@media(max-width:600px){.scover{float:none;width:170px}.sinfo{margin-left:0;margin-top:20px}.stats span{margin-right:14px;padding-right:14px}}
+.av{display:inline-block;width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;background:#0f47af;color:#fff;text-align:center;font:700 18px/40px "Comic Neue",sans-serif;overflow:hidden;border:2px solid #fff}
+.av.sm{width:28px;height:28px;font-size:14px;line-height:24px;margin-right:6px;border-width:2px}
+.av.lg{width:120px;height:120px;font-size:50px;line-height:114px;border:4px solid var(--edge);box-shadow:5px 5px 0 #111}
+.me:after{content:"";display:table;clear:both}
+.mepic{float:left;width:150px;text-align:center}
+.meinfo{margin-left:180px}
+@media(max-width:600px){.mepic{float:none;width:auto;text-align:left;margin-bottom:16px}.meinfo{margin-left:0}}
+#acctBtn{padding-top:7px;padding-bottom:7px}
+.wst:after{content:"";display:table;clear:both}
+.wst{margin-bottom:22px}
+.wst .stcv{float:left;width:110px;margin-right:22px}
+.wst .stinfo{overflow:hidden}
+.savebar2{float:right;margin-top:-44px}
+.savebar2 .stmsg{display:inline-block;margin-right:12px;vertical-align:middle}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{border-bottom:2px solid #2a2a2a;padding:10px 0}
+.tocrow:after{content:"";display:table;clear:both}
+.tocrow .tools{float:right;margin-left:12px}
+.tocrow .tools .btn-c{margin-left:6px;padding:11px 12px}
+.tocname{display:block;overflow:hidden;width:auto;text-align:left;background:none;border:0;color:var(--ink);font:700 18px/1.3 "Comic Neue",sans-serif;padding:6px 0;cursor:pointer}
+.tocname small{display:block;color:var(--mute);font-size:14px;font-weight:400;margin-top:2px}
+.badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#444;color:#ddd;font:700 12px/1.4 "Comic Neue",sans-serif;vertical-align:middle}
+.badge.pub{background:#3fae49;color:#fff}
+.wpage{background:#fff;color:#222;min-height:100vh}
+.wbar{position:sticky;top:0;z-index:7;background:#fff;border-bottom:1px solid #e5e5e5;padding:10px max(4vw,12px)}
+.wbar:after{content:"";display:table;clear:both}
+.wbar .wl{float:left;line-height:44px;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbar .wname{font-weight:700;margin-left:8px;vertical-align:middle}
+.wbar .wr{float:right;text-align:right}
+.wbar .wr .wbtn{margin-left:6px}
+.wmsg{color:#777;font-weight:700;font-size:14px;margin-right:6px}
+.wbtn{display:inline-block;vertical-align:middle;min-height:44px;padding:10px 18px;border:1px solid #ccc;border-radius:999px;background:#fff;color:#222;font:700 15px "Comic Neue",sans-serif;cursor:pointer}
+.wbtn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.wpaper{max-width:740px;margin:0 auto;padding:36px 20px 90px}
+.wtitle{display:block;width:100%;border:0;border-bottom:1px solid #eee;background:none;color:#222;text-align:center;font:600 clamp(26px,4vw,36px)/1.3 Literata,Georgia,serif;padding:10px 6px 16px;outline:none}
+.wtools{position:sticky;top:66px;z-index:6;text-align:center;background:#fff;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.wtools button{width:44px;height:44px;margin:0 2px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#222;font:17px Literata,Georgia,serif;cursor:pointer}
+.wtools button:hover{background:#f4f4f4}
+.wbody{min-height:60vh;padding:18px 4px;outline:none;font:19px/1.85 Literata,Georgia,serif;color:#222}
+.wbody:empty:before{content:attr(data-ph);color:#aaa}
+.wbody p{margin:0 0 1.2em}
+.wbody p.c,.wbody p[style*=center],.wbody div[style*=center]{text-align:center}
+.wbody hr{border:0;text-align:center;margin:2em 0}.wbody hr:after{content:"* * *";color:#999;letter-spacing:.4em}
+.wcount{text-align:right;color:#888;font:700 13px "Comic Neue",sans-serif}
+@media(max-width:600px){.wbar .wl{max-width:100%;float:none}.wbar .wr{float:none;text-align:left;margin-top:6px}.wbar .wr .wbtn{margin:0 6px 0 0}.savebar2{float:none;margin:10px 0 0}.wst .stcv{width:80px;margin-right:14px}}
+footer .stlink{display:inline-block;line-height:44px;font:700 14px/1 "Comic Neue",sans-serif;color:#bbb;letter-spacing:0}
+.draftnote{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:8;background:var(--yel);color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;padding:10px 16px;font-weight:700;text-decoration:none;white-space:nowrap}
+.fld{display:block;margin:0 0 16px}
+.two .fld{display:inline-block;vertical-align:top;width:48%;margin-right:2%}
+.acts .btn-c{margin:0 12px 12px 0}
+.chhead{margin-bottom:8px}.chhead:after{content:"";display:table;clear:both}
+.chhead .bang{float:left;line-height:44px}.chhead .tools{float:right}.chhead .tools .btn-c{margin-left:8px}
+.fld>span{display:block;font-weight:700;margin-bottom:6px}
+.fld input,.fld textarea,.fld select{width:100%;font:16px/1.5 "Comic Neue",sans-serif;color:var(--ink);background:#000;border:3px solid var(--edge);border-radius:4px;padding:10px 12px}
+.fld textarea{font-family:Literata,Georgia,serif;line-height:1.6;resize:vertical}
+.fld input[type=color]{height:48px;padding:4px}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:3px solid var(--cyan);outline-offset:1px}
+
+.stb{display:inline-block;vertical-align:top;width:300px;max-width:100%;margin:0 18px 18px 0}
+.stb:after{content:"";display:table;clear:both}
+.stb .stcv{float:left;margin-right:16px}
+.stb .stinfo{overflow:hidden}
+.stcv{width:96px}.stcv.big{width:100%;max-width:240px}
+.stedit:after{content:"";display:table;clear:both}
+.stedit .left{float:left;width:240px}
+.stedit .right{margin-left:calc(240px + clamp(20px,4vw,44px))}
+.stch .pnl{margin-bottom:22px}
+.steps{padding-left:22px;font-weight:700}
+.steps li{margin-bottom:12px}
+.btn-link{background:none;border:0;padding:0}
+.btn-c:disabled{opacity:.35;pointer-events:none}
+.savebar{position:sticky;bottom:0;z-index:7;padding:12px max(5vw,16px);background:#0f47af;border-top:4px solid #fff}
+.savebar #stStatus2{color:#fff;display:inline-block;margin-left:14px}
+@media(max-width:600px){.stedit .left{float:none;width:auto}.stedit .right{margin-left:0;margin-top:20px}.stcv.big{max-width:180px}}
+footer{background:#111;color:var(--yel);text-align:center;font:22px/1.2 Bangers,Impact,sans-serif;letter-spacing:.05em}
+</style>
+<footer class="band"><span id="footName">ARL</span> · new chapters drop all the time<br><a class="stlink" href="#studio">Author Studio</a></footer>
+<a class="draftnote" id="draftNote" href="#studio" hidden>Draft changes on this device · Open Studio</a>
+<div class="tip" id="tip" hidden></div>
+
+<script src="config.js"></script>
+<script src="books.js"></script>
+<script src="backend.js"></script>
+<script src="studio.js"></script>
+<script>
+/* star background */
+{
+  const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  function draw(){
+    const d = Math.min(devicePixelRatio||1, 2), W = innerWidth, H = innerHeight;
+    cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0); seed = 7;
+    cx.fillStyle = '#000'; cx.fillRect(0,0,W,H);
+    [[.2,.25,'rgba(23,190,187,.10)'],[.8,.7,'rgba(239,62,54,.08)'],[.6,.15,'rgba(40,90,200,.10)']].forEach(([x,y,c]) => {
+      const g = cx.createRadialGradient(x*W,y*H,0,x*W,y*H,Math.max(W,H)*.45); g.addColorStop(0,c); g.addColorStop(1,'transparent');
+      cx.fillStyle = g; cx.fillRect(0,0,W,H);
+    });
+    const n = Math.round(W*H/2200);
+    for(let i=0;i<n;i++){
+      const x = rnd()*W, y = rnd()*H, r = rnd()<.92 ? rnd()*1.1+.2 : rnd()*1.6+1.2, a = rnd()*.7+.3;
+      cx.fillStyle = `rgba(255,${235+rnd()*20|0},${210+rnd()*45|0},${a})`;
+      cx.beginPath(); cx.arc(x,y,r,0,7); cx.fill();
+      if(r > 1.5){ cx.strokeStyle = `rgba(255,255,255,${a*.35})`; cx.lineWidth = .6;
+        cx.beginPath(); cx.moveTo(x-r*4,y); cx.lineTo(x+r*4,y); cx.moveTo(x,y-r*4); cx.lineTo(x,y+r*4); cx.stroke(); }
+    }
+  }
+  draw(); const skyRO = new ResizeObserver(draw); skyRO.observe(document.documentElement);
+}
+</script>
+<script>
+(async () => {
+const view = document.getElementById('view');
+view.innerHTML = '<p class="band bang" style="font-size:30px">Opening the library…</p>';
+const DB = window.ARLDB;
+try { await DB.init(); } catch(e) { console.warn(e); }
+let draft = null;
+if (!DB.configured) { try { draft = JSON.parse(localStorage.getItem('luna:draft') || 'null'); } catch(e){} }
+let L = null, loadErr = false;
+if (DB.configured) { try { L = await DB.loadLibrary(); } catch(e) { console.warn(e); loadErr = true; } }
+L = L || draft || window.LIBRARY || {books:[]};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('luna:'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('luna:'+k, JSON.stringify(v)); }catch(e){} }
+};
+L.books.forEach(b => {
+  b.chapters = (b.chapters || []).map((c, k) => Object.assign({uid: b.id + '-' + k, published: true}, c));
+  b.allChapters = b.chapters;
+  b.chapters = b.chapters.filter(c => c.published !== false);
+});
+const find = id => L.books.find(b => b.id === id);
+const readable = L.books.filter(b => b.status !== 'soon');
+const soon = L.books.filter(b => b.status === 'soon');
+const shelfGenres = [...new Set([...(L.genres||[]), ...L.books.map(b => b.genre || 'Other')])];
+const genres = ['All', ...shelfGenres];
+const SHELF_COLORS = ['#ef3e36','#17bebb','#ffd23f','#0f47af','#3fae49','#f28c28','#e84a8a'];
+let genre = 'All';
+
+document.title = L.name;
+document.getElementById('brandName').textContent = L.name;
+document.getElementById('footName').textContent = L.name;
+
+function cover(b, i){
+  const c = typeof b.cover === 'string' ? {image:b.cover} : (b.cover || {});
+  if (c.image) return `<div class="cv"><img src="${esc(c.image)}" alt="${esc(b.title)} cover"></div>`;
+  return `<div class="cv" style="background:linear-gradient(155deg,${esc(c.c1||'#ef3e36')},${esc(c.c2||'#7a1410')})">
+    <span class="no">${esc(b.subtitle||'Issue #'+((i??0)+1))}</span>
+    <div class="m">${esc(c.mark||'☾')}</div>
+    <div class="bot"><div class="t">${esc(b.title)}</div><span class="a">by ${esc(L.coverByline || L.name)}</span></div></div>`;
+}
+const isNew = b => (b.chapters||[]).length && store.get('read:'+b.id, []).length < b.chapters.length;
+const issue = (b, i) => `<div class="slot">${b.status!=='soon' && isNew(b) ? '<span class="burst" aria-label="New chapters">NEW!</span>' : ''}
+  <a class="issue" href="#book-${esc(b.id)}" aria-label="${esc(b.title)}">${cover(b, i)}${(p => p ? `<span class="pctb">${p.pct >= 100 ? '✓ Read' : p.pct + '%'}</span>` : '')(prog(b))}</a></div>`;
+const blank = k => { const c = SHELF_COLORS[(k*3+1) % SHELF_COLORS.length];
+  return `<div class="slot ph" aria-hidden="true"><div class="issue"><div class="cv" style="background:linear-gradient(155deg,${c},#111)">
+    <span class="no">Issue #?</span><div class="m">?</div><div class="bot"><div class="t">Coming soon</div></div></div></div></div>`; };
+window.ARL = { L, draft: !!draft, esc, cover: (b, i) => cover(b, i), DB, cleanHTML: h => cleanHTML(h), bodyHTML: c => bodyHTML(c) };
+const wc = t => (String(t||'').replace(/<[^>]+>/g, ' ').match(/\S+/g) || []).length;
+function cleanHTML(html){
+  const box = document.createElement('div'); box.innerHTML = html;
+  const keep = {P:1, BR:1, B:1, STRONG:1, I:1, EM:1, U:1, HR:1};
+  (function walk(el){
+    [...el.childNodes].forEach(nd => {
+      if (nd.nodeType === 3) return;
+      if (nd.nodeType !== 1) { nd.remove(); return; }
+      walk(nd);
+      let tag = nd.tagName;
+      if (tag === 'DIV' || /^H\d$/.test(tag)) {
+        const p = document.createElement('p'); while (nd.firstChild) p.appendChild(nd.firstChild);
+        if (/center/.test(nd.getAttribute('style') || '') || nd.getAttribute('align') === 'center' || nd.className === 'c') p.className = 'c';
+        nd.replaceWith(p); return;
+      }
+      if (!keep[tag]) { nd.replaceWith(...nd.childNodes); return; }
+      const center = tag === 'P' && (/center/.test(nd.getAttribute('style') || '') || nd.className === 'c');
+      [...nd.attributes].forEach(at => nd.removeAttribute(at.name));
+      if (center) nd.className = 'c';
+    });
+  })(box);
+  return box.innerHTML;
+}
+const plainToHTML = t => String(t||'').trim().split(/\n\s*\n/).filter(Boolean).map(p => `<p>${esc(p.trim()).replace(/\n/g,'<br>')}</p>`).join('');
+const bodyHTML = c => /<[a-z][\s\S]*>/i.test(c.text || '') ? cleanHTML(c.text) : plainToHTML(c.text);
+function avatar(url, name, size){
+  const cls = 'av' + (size ? ' ' + size : '');
+  return url ? `<img class="${cls}" src="${esc(url)}" alt="">` : `<span class="${cls}" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
+}
+const myName = () => (DB.profile && DB.profile.display_name) || (DB.user ? DB.user.email.split('@')[0] : '');
+function niceDate(d){ const x = new Date(String(d).slice(0,10) + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}); }
+function ago(ts){
+  const s = (Date.now() - Date.parse(ts)) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago'; if (s < 604800) return Math.floor(s/86400) + 'd ago';
+  return niceDate(ts);
+}
+function pctOf(b, ch, frac){
+  const w = (b.chapters||[]).map(c => wc(c.text)), tot = w.reduce((a,x) => a+x, 0);
+  if (!tot) return 0;
+  const before = w.slice(0, ch).reduce((a,x) => a+x, 0);
+  return Math.min(100, Math.round((before + (w[ch]||0)*frac) / tot * 100));
+}
+const prog = b => { const p = store.get('prog:'+b.id, null); return p && b.chapters && b.chapters[p.ch] ? p : null; };
+const meter = pct => `<div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
+const resumeHref = (b, p) => p ? `#read-${esc(b.id)}-${p.ch+1}-resume` : `#read-${esc(b.id)}-1`;
+const chCount = b => { const n = (b.chapters||[]).length; return n + (n===1?' chapter':' chapters'); };
+
+function shelf(){
+  const show = genre === 'All' ? shelfGenres : [genre];
+  document.getElementById('shelf').innerHTML = show.map(g => {
+    const list = L.books.filter(b => (b.genre || 'Other') === g);
+    const slots = Math.max(L.shelfSize || 6, list.length);
+    const color = SHELF_COLORS[shelfGenres.indexOf(g) % SHELF_COLORS.length];
+    return `<section class="sh" style="--sc:${color}" aria-label="${esc(g)} shelf">
+      <div class="lbl">${esc(g)}<small>${list.length} ${list.length===1?'book':'books'}</small></div>
+      <div class="row">${list.map(b => issue(b, L.books.indexOf(b))).join('')}${Array.from({length: slots - list.length}, (_, k) => blank(k + shelfGenres.indexOf(g))).join('')}</div>
+      <div class="ledge"></div></section>`;
+  }).join('');
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.g===genre));
+}
+
+function home(){
+  const inprog = L.books.map(b => ({b, p: prog(b)})).filter(x => x.p).sort((x, y) => y.p.t - x.p.t);
+  view.innerHTML = `
+  <section class="band"><div class="wrap mast">
+    <div>
+      <h1>${esc(L.name)}</h1>
+      <p class="by">Stories by ${esc(L.author)}</p>
+      ${L.tagline ? `<div class="bubble">${esc(L.tagline)}</div>` : ''}
+    </div>
+    <svg class="hero-art" viewBox="0 0 400 400" role="img" aria-label="A guy lying in a crescent moon like a hammock, reading a book">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset=".6" stop-color="#ffd23f" stop-opacity=".15"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="mf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset=".55" stop-color="#ffe08a"/><stop offset="1" stop-color="#f2b938"/></linearGradient>
+        <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#b5781a" opacity=".35"/></pattern>
+        <clipPath id="cres"><path d="M60.7 134.3A150 150 0 1 0 339.3 134.3A140 140 0 0 1 60.7 134.3Z"/></clipPath>
+        <g id="spark"><path d="M0-10 2-2 10 0 2 2 0 10-2 2-10 0-2-2Z" fill="#fff"/></g>
+      </defs>
+      <circle cx="200" cy="230" r="190" fill="url(#glow)"/>
+      <use href="#spark" x="40" y="60"/><use href="#spark" x="360" y="50" transform="scale(1)"/><use href="#spark" x="370" y="300"/><use href="#spark" x="30" y="330"/>
+      <g class="swing">
+        <path d="M68 128 120 4M332 128 280 4" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+        <path d="M68 128 120 4M332 128 280 4" stroke="#fff7e0" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
+        <path d="M60.7 134.3A150 150 0 1 0 339.3 134.3A140 140 0 0 1 60.7 134.3Z" fill="url(#mf)"/>
+        <g clip-path="url(#cres)">
+          <rect width="400" height="400" fill="url(#ht)"/>
+          <path d="M40 260A170 170 0 0 0 360 260L360 400 40 400Z" fill="#d9951f" opacity=".25"/>
+          <g fill="#e0a43a" stroke="#b5781a" stroke-width="2.5"><ellipse cx="110" cy="282" rx="13" ry="10"/><ellipse cx="182" cy="314" rx="10" ry="7"/><ellipse cx="262" cy="302" rx="15" ry="11"/><ellipse cx="312" cy="232" rx="7" ry="6"/><ellipse cx="86" cy="222" rx="7" ry="6"/></g>
+        </g>
+        <path d="M60.7 134.3A150 150 0 1 0 339.3 134.3A140 140 0 0 1 60.7 134.3Z" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M72 170A140 140 0 0 0 128 300" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+            <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M224 240 268 238 302 214" stroke="#111" stroke-width="26"/><path d="M224 240 268 238 302 214" stroke="#2b2b3a" stroke-width="19"/>
+          <path d="M158 230 226 240" stroke="#111" stroke-width="40"/><path d="M158 230 226 240" stroke="#0f47af" stroke-width="33"/>
+          <path d="M160 238 222 246" stroke="#fff" stroke-width="5"/>
+          <path d="M226 238 258 200 288 214" stroke="#111" stroke-width="26"/><path d="M226 238 258 200 288 214" stroke="#2b2b3a" stroke-width="19"/>
+        </g>
+        <g stroke="#111" stroke-width="3.5"><path d="M296 200q20-6 22 8l-14 10q-10 2-14-6Z" fill="#fff"/><path d="M282 202q18-8 22 4l-12 12q-10 2-14-4Z" fill="#fff"/><path d="M300 214l14-8M286 214l12-8" stroke="#ef3e36" stroke-width="3"/></g>
+        <circle cx="129" cy="208" r="21" fill="#e6b58a" stroke="#111" stroke-width="4"/>
+        <path d="M108 206q-2-26 24-25 22 2 20 20-8-10-22-8-6 8-22 13Z" fill="#1a1a1a" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M138 209q4-3 8 0" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M134 219q5 4 10 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M156 226 170 198" stroke="#111" stroke-width="17"/><path d="M156 226 170 198" stroke="#0f47af" stroke-width="11"/>
+          <path d="M170 232 198 222 210 196" stroke="#111" stroke-width="17"/><path d="M170 232 198 222 210 196" stroke="#0f47af" stroke-width="11"/>
+        </g>
+        <g transform="translate(190 178) rotate(-18)">
+          <path d="M-30-22h58v42h-58Z" fill="#fff7e0" stroke="#111" stroke-width="3.5"/>
+          <path d="M-32-20h60v44h-60Z" fill="#ef3e36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M-32-20h7v44h-7Z" fill="#9b1f19"/>
+          <text x="2" y="8" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="19" fill="#fff" stroke="#111" stroke-width="1">ARL</text>
+        </g>
+        <circle cx="170" cy="198" r="7" fill="#e6b58a" stroke="#111" stroke-width="3"/>
+        <circle cx="211" cy="194" r="7" fill="#e6b58a" stroke="#111" stroke-width="3"/>
+      </g>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="chips" role="group" aria-label="Pick a genre">${genres.map(g => `<button class="chip" data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join('')}</div>
+    <div class="case" id="shelf"></div>
+  </div></section>
+  ${inprog.length ? `<section class="band" style="padding-top:0"><div class="wrap">
+    <h2 class="sec">Continue reading</h2>
+    <div>${inprog.map(({b, p}) => `<a class="cont pnl" href="${resumeHref(b, p)}">${cover(b)}
+      <div class="ctext"><div class="bang" style="font-size:26px">${esc(b.title)}</div>
+      <div style="color:var(--mute);font-weight:700">${p.pct >= 100 ? 'Finished! Read it again' : `Chapter ${p.ch+1}: ${esc(b.chapters[p.ch].title)}`}</div>
+      <div class="mrow mt-2">${meter(p.pct)}<b>${p.pct}%</b></div></div></a>`).join('')}</div>
+  </div></section>` : ''}
+
+  ${L.about ? `<section class="band" style="padding-top:0"><div class="wrap" style="max-width:760px">
+    <div class="pnl page"><h2 class="sec">Meet the author</h2>
+    <p class="bang" style="font-size:30px;color:var(--red);margin:0 0 8px">${esc(L.author)}</p>
+    <p style="margin:0">${esc(L.about)}</p></div>
+  </div></section>` : ''}`;
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { genre = c.dataset.g; shelf(); }));
+  shelf();
+}
+
+/* story page */
+function book(id){
+  const b = find(id); if(!b) return home();
+  const read = store.get('read:'+b.id, []), chs = b.chapters || [], p = prog(b);
+  const words = chs.reduce((a, c) => a + wc(c.text), 0), mins = Math.round(words / 230);
+  const time = mins >= 60 ? Math.floor(mins/60) + ' hr ' + (mins % 60) + ' min' : Math.max(mins, chs.length ? 1 : 0) + ' min';
+  const tags = String(b.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+  view.innerHTML = `<section class="band"><div class="wrap">
+    <a class="back" href="#home">← Back to the shelf</a>
+    <div class="story mt-2">
+      <div class="scover">${cover(b, L.books.indexOf(b))}</div>
+      <div class="sinfo">
+        <h1>${esc(b.title)}</h1>
+        <div class="sby">${avatar(L.authorAvatar, L.coverByline || L.name)} by ${esc(L.coverByline || L.name)}</div>
+        <div class="stats">
+          <span><small>Parts</small><b>${chs.length}</b></span>
+          <span><small>Votes</small><b id="vTotal">–</b></span>
+          <span><small>Time</small><b>${time}</b></span>
+        </div>
+        ${chs.length ? `${p ? `<div class="mrow mt-3" style="max-width:420px">${meter(p.pct)}<b>${p.pct}% read</b></div>` : ''}
+        <div class="mt-3 acts"><a class="btn-c red" href="${resumeHref(b, p)}">${p ? (p.pct >= 100 ? 'Read it again!' : `Continue · Part ${p.ch+1}`) : 'Start reading'}</a>
+        ${p && p.pct < 100 ? `<a class="btn-c" href="#read-${esc(b.id)}-1">Start over</a>` : ''}</div>` : '<p class="mt-3 fw-bold">First part coming soon.</p>'}
+      </div>
+    </div>
+    <div class="pnl page mt-5">
+      <span class="cap">${b.status==='finished' ? 'Completed' : b.status==='soon' ? 'Coming soon' : 'Ongoing'}</span>
+      ${b.genre ? `<span class="cap" style="background:#fff">${esc(b.genre)}</span>` : ''}
+      ${b.synopsis ? `<p class="mt-3" style="white-space:pre-line;max-width:70ch">${esc(b.synopsis)}</p>` : ''}
+      ${tags.length ? `<div class="tags mt-3">${tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>
+    ${chs.length ? `<div class="pnl page mt-5"><h2 class="sec">Table of contents</h2>
+      <ol class="chap">${chs.map((c,i) => `<li><a href="#read-${esc(b.id)}-${i+1}"><span>${esc(c.title || 'Part '+(i+1))}</span>
+        <span class="n ${read.includes(i)?'done':''}">${read.includes(i) ? '★ Read' : c.date ? niceDate(c.date) : 'Part '+(i+1)}</span></a></li>`).join('')}</ol></div>` : ''}
+  </div></section>`;
+  if (DB.configured) DB.getVotes(b.id).then(v => { const el = document.getElementById('vTotal'); if (el) el.textContent = Object.values(v.count).reduce((a, x) => a + x, 0); }).catch(() => {});
+  else document.getElementById('vTotal').textContent = chs.filter(c => store.get('vote:'+b.id+':'+c.uid, false)).length;
+}
+
+/* reader */
+function reader(id, n, mode){
+  const b = find(id); const chs = b ? b.chapters||[] : [];
+  const i = n-1, c = chs[i]; if(!c) return book(id);
+  const read = store.get('read:'+b.id, []); if(!read.includes(i)){ read.push(i); store.set('read:'+b.id, read); }
+  const saved = prog(b);
+  const opt = Object.assign({fs: 19, theme: 'light', style: 'scroll'}, store.get('ropt', {}));
+  const last = n === chs.length, mins = Math.max(1, Math.round(wc(c.text) / 230));
+  const byline = L.coverByline || L.name;
+  const ending = last ? `<p class="fin">${b.status==='finished' ? 'The End' : 'To be continued…'}</p>` : '';
+  const bookHTML = `<div class="tome"><div class="leaf" id="leaf">
+      <div class="flow" id="flow">${bodyHTML(c)}${ending}<span id="endmark"></span></div>
+      <span class="pgno" id="pgL"></span><span class="pgno" id="pgR"></span>
+      <button class="tap l" id="tapL" aria-label="Previous page"></button><button class="tap r" id="tapR" aria-label="Next page"></button>
+    </div></div>
+    <div class="turn"><span class="cnt" id="cnt"></span><button class="btn-c" id="prev">← Back</button><button class="btn-c red" id="next">Turn page →</button></div>`;
+  view.innerHTML = `<div class="wp t-${esc(opt.theme)}" id="wp" style="--fs:${+opt.fs}px">
+    <div class="wpbar" id="wpbar">
+      <a class="wpback" href="#book-${esc(b.id)}" aria-label="Back to the story">←</a>
+      <button class="wpaa" id="aa" aria-expanded="false" aria-label="Reading settings">Aa</button>
+      <div class="wpwho"><div class="wpst">${esc(b.title)}</div>
+        <select id="partSel" aria-label="Pick a part">${chs.map((x,k) => `<option value="${k+1}"${k===i?' selected':''}>Part ${k+1}: ${esc(x.title || 'Untitled')}</option>`).join('')}</select></div>
+      <div class="wpline"><i id="bar"></i></div>
+    </div>
+    <div class="wpset" id="set" hidden>
+      <div class="grp"><span>Text size</span><button class="opt" data-o="fs-">A−</button><button class="opt" data-o="fs+">A+</button></div>
+      <div class="grp"><span>Theme</span>${['light','sepia','dark'].map(t => `<button class="opt sw-${t}${opt.theme===t?' on':''}" data-o="theme-${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+      <div class="grp"><span>Pages</span><button class="opt${opt.style==='scroll'?' on':''}" data-o="style-scroll">Scroll</button><button class="opt${opt.style==='book'?' on':''}" data-o="style-book">Book</button></div>
+    </div>
+    <article class="wpart${opt.style==='book' ? ' wide' : ''}">
+      <header class="wphead">
+        <div class="wppart">Part ${n}</div>
+        <h1>${esc(c.title || 'Untitled')}</h1>
+        <div class="wpmeta"><span id="vc">★ 0 votes</span> · ${mins} min read · <span id="cc">0 comments</span></div>
+        <div class="wpby">${avatar(L.authorAvatar, byline, 'sm')} by ${esc(byline)}</div>
+      </header>
+      ${opt.style === 'book' ? bookHTML : `<div class="wptext" id="txt">${bodyHTML(c)}</div>${ending}`}
+      <div class="wpend">
+        <button class="vote" id="voteBtn">★ Vote</button>
+        ${!last ? `<a class="nextpart" href="#read-${esc(b.id)}-${n+1}">Continue to next part<small>Part ${n+1}: ${esc(chs[n].title || 'Untitled')}</small></a>`
+                : `<a class="nextpart" href="#book-${esc(b.id)}">Back to the story</a>`}
+      </div>
+      <section class="wpcom"><h2>Comments</h2><div id="comForm"></div><div id="comList"></div></section>
+    </article></div>`;
+
+  const wp = document.getElementById('wp'), hdr = document.querySelector('.top');
+  document.getElementById('wpbar').style.top = hdr.offsetHeight + 'px';
+  document.getElementById('partSel').onchange = e => { location.hash = `read-${b.id}-${e.target.value}`; };
+  const setBox = document.getElementById('set'), aa = document.getElementById('aa');
+  aa.onclick = () => { setBox.hidden = !setBox.hidden; aa.setAttribute('aria-expanded', !setBox.hidden); };
+  setBox.onclick = e => {
+    const o = e.target.dataset.o; if (!o) return;
+    if (o === 'fs-' || o === 'fs+') { opt.fs = Math.max(15, Math.min(26, opt.fs + (o === 'fs+' ? 1 : -1))); wp.style.setProperty('--fs', opt.fs + 'px'); store.set('ropt', opt); if (relayout) relayout(); return; }
+    const [k, v] = o.split('-'); opt[k] = v; store.set('ropt', opt);
+    reader(id, n, 'resume'); document.getElementById('set').hidden = false;
+  };
+
+  function saveSpot(fr){
+    const pct = pctOf(b, i, fr), pr = {ch: i, frac: fr, pct, t: Date.now()};
+    document.getElementById('bar').style.width = pct + '%';
+    store.set('prog:'+b.id, pr); DB.saveProgress(b.id, pr);
+    return pct;
+  }
+
+  let relayout = null;
+  if (opt.style === 'scroll') {
+    const txt = document.getElementById('txt');
+    const range = () => { const top = txt.getBoundingClientRect().top + scrollY - hdr.offsetHeight - 80; return [top, top + txt.offsetHeight - innerHeight * 0.6]; };
+    const frac = () => { const [a, z] = range(); return z <= a ? 1 : Math.max(0, Math.min(1, (scrollY - a) / (z - a))); };
+    let t = 0;
+    window.onscroll = () => { if (Date.now() - t > 300) { t = Date.now(); saveSpot(frac()); } };
+    const jump = () => {
+      if (mode === 'resume' && saved && saved.ch === i) { const [a, z] = range(); scrollTo(0, a + saved.frac * (z - a)); }
+      else if (mode === 'end') { const [, z] = range(); scrollTo(0, z); }
+      saveSpot(frac());
+    };
+    setTimeout(jump, 60);
+  } else relayout = bookPages();
+
+  /* book-style page turning */
+  function bookPages(){
+    const leaf = document.getElementById('leaf'), flow = document.getElementById('flow');
+    let page = 0, total = 1, step = 0, perView = 1;
+    function layout(keep){
+      if (!leaf.isConnected) { ro.disconnect(); return; }
+      const frac = total > 1 ? page/(total-1) : 0;
+      const W = leaf.clientWidth;
+      perView = W >= 860 ? 2 : 1;
+      leaf.classList.toggle('spread', perView === 2);
+      const pageW = W / perView, pad = Math.max(22, Math.min(56, pageW*0.09));
+      flow.style.setProperty('--h', Math.max(380, Math.min(820, innerHeight - 260)) + 'px');
+      flow.style.paddingInline = pad + 'px';
+      flow.style.columnWidth = (pageW - 2*pad) + 'px';
+      flow.style.columnGap = (2*pad) + 'px';
+      flow.style.width = W + 'px';
+      step = W;
+      const mark = document.getElementById('endmark');
+      const pages = Math.floor((mark.getBoundingClientRect().left - flow.getBoundingClientRect().left) / pageW) + 1;
+      total = Math.max(1, Math.ceil(pages / perView));
+      document.getElementById('pgL').style.left = pad + 'px';
+      document.getElementById('pgR').style.right = pad + 'px';
+      page = keep ? Math.round(frac*(total-1)) : mode === 'end' ? total-1 : (mode === 'resume' && saved && saved.ch === i ? Math.round(saved.frac*(total-1)) : 0);
+      show(false);
+    }
+    function show(anim = true){
+      flow.style.transition = anim ? '' : 'none';
+      flow.style.transform = `translateX(${-page*step}px)`;
+      const p1 = page*perView + 1;
+      document.getElementById('pgL').textContent = p1;
+      document.getElementById('pgR').textContent = perView === 2 ? p1 + 1 : '';
+      const pct = saveSpot(total > 1 ? page/(total-1) : 1);
+      document.getElementById('cnt').textContent = `Page ${page+1} of ${total} · ${pct}% of book`;
+      const atEnd = page >= total-1;
+      document.getElementById('next').textContent = atEnd ? (last ? 'The end ↓' : 'Next part →') : 'Turn page →';
+      document.getElementById('prev').textContent = page === 0 ? (n > 1 ? '← Last part' : '← Contents') : '← Back';
+    }
+    function fwd(){ if(page < total-1){ page++; show(); } else if (last) document.querySelector('.wpend').scrollIntoView({behavior:'smooth'}); else location.hash = `read-${b.id}-${n+1}`; }
+    function bwd(){ if(page > 0){ page--; show(); } else location.hash = n > 1 ? `read-${b.id}-${n-1}-end` : `book-${b.id}`; }
+    document.getElementById('next').onclick = fwd; document.getElementById('tapR').onclick = fwd;
+    document.getElementById('prev').onclick = bwd; document.getElementById('tapL').onclick = bwd;
+    let sx = null;
+    leaf.addEventListener('pointerdown', e => { sx = e.clientX; });
+    leaf.addEventListener('pointerup', e => { if(sx === null) return; const dx = e.clientX - sx; sx = null; if(Math.abs(dx) > 50) (dx < 0 ? fwd : bwd)(); });
+    window.onkeydown = e => { if(e.key === 'ArrowRight') fwd(); if(e.key === 'ArrowLeft') bwd(); };
+    const ro = new ResizeObserver(() => layout(true)); ro.observe(leaf);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => layout(false));
+    layout(false);
+    return () => layout(true);
+  }
+
+  /* votes */
+  const vBtn = document.getElementById('voteBtn'), vc = document.getElementById('vc');
+  let votes = 0, mine = false;
+  const showVote = () => { vBtn.classList.toggle('on', mine); vBtn.textContent = mine ? '★ Voted' : '★ Vote'; vc.textContent = `★ ${votes} vote${votes === 1 ? '' : 's'}`; };
+  if (DB.configured) DB.getVotes(b.id).then(v => { votes = v.count[c.uid] || 0; mine = !!v.mine[c.uid]; showVote(); }).catch(() => {});
+  else { mine = store.get('vote:'+b.id+':'+c.uid, false); votes = mine ? 1 : 0; showVote(); }
+  vBtn.onclick = async () => {
+    if (DB.configured && !DB.user) { location.hash = 'account'; return; }
+    mine = !mine; votes += mine ? 1 : -1; showVote();
+    if (!DB.configured) { store.set('vote:'+b.id+':'+c.uid, mine); return; }
+    try { await DB.setVote(b.id, c.uid, mine); } catch(e) { mine = !mine; votes += mine ? 1 : -1; showVote(); }
+  };
+
+  /* comments */
+  const form = document.getElementById('comForm'), list = document.getElementById('comList'), cc = document.getElementById('cc');
+  if (!DB.configured) { form.innerHTML = '<p class="wpnote">Comments turn on once the site is connected to its database.</p>'; return; }
+  form.innerHTML = DB.user ? `<form class="comform" id="cf">${avatar(DB.profile && DB.profile.avatar_url, myName())}
+      <div class="cfbody"><textarea id="ctext" maxlength="2000" placeholder="Add a comment" aria-label="Write a comment"></textarea>
+      <button class="btnp" type="submit">Post</button> <span id="cmsg" class="wpnote"></span></div></form>`
+    : `<p class="wpnote"><a href="#account">Sign in</a> to vote and comment.</p>`;
+  async function loadComments(){
+    const rows = await DB.getComments(b.id, c.uid);
+    cc.textContent = rows.length + (rows.length === 1 ? ' comment' : ' comments');
+    list.innerHTML = rows.length ? rows.map(r => `<div class="com">${avatar(r.avatar_url, r.name)}<div class="cb">
+      <span class="cn">${esc(r.name || 'Reader')}</span><span class="ct">${esc(ago(r.created_at))}</span>
+      <p>${esc(r.body)}</p>
+      ${DB.user && (DB.user.id === r.user_id || DB.isAuthor) ? `<button class="del" data-del="${+r.id}">Delete</button>` : ''}</div></div>`).join('')
+      : '<p class="wpnote">No comments yet. Be the first!</p>';
+  }
+  list.onclick = async e => { const d = e.target.dataset.del; if (!d) return; try { await DB.deleteComment(+d); loadComments(); } catch(err) {} };
+  const cf = document.getElementById('cf');
+  if (cf) cf.onsubmit = async e => {
+    e.preventDefault();
+    const box = document.getElementById('ctext'), body = box.value.trim(), m = document.getElementById('cmsg');
+    if (!body) return;
+    m.textContent = 'Posting…';
+    try { await DB.addComment(b.id, c.uid, body); box.value = ''; m.textContent = ''; loadComments(); }
+    catch(err) { m.textContent = "Couldn't post. Try again."; }
+  };
+  loadComments().catch(() => {});
+}
+
+/* accounts */
+const acctBtn = document.getElementById('acctBtn');
+acctBtn.hidden = false;
+if (DB.configured) {
+  if (DB.user) acctBtn.innerHTML = avatar(DB.profile && DB.profile.avatar_url, myName(), 'sm') + esc(myName().split(' ')[0]);
+  if (!DB.isAuthor) document.querySelector('.stlink').hidden = true;
+}
+if (loadErr) { const t = document.getElementById('tip'); t.textContent = "Couldn't reach the library online, so this is the saved copy."; t.hidden = false; setTimeout(() => t.hidden = true, 7000); }
+async function syncProgress(){
+  for (const r of await DB.getProgress()) {
+    const local = store.get('prog:'+r.book_id, null), t = Date.parse(r.updated_at) || 0;
+    if (!local || (local.t||0) < t) store.set('prog:'+r.book_id, {ch: r.chapter, frac: r.frac, pct: Math.round(r.percent), t});
+  }
+  for (const b of L.books) { const p = store.get('prog:'+b.id, null); if (p) DB.saveProgress(b.id, p); }
+}
+if (DB.recovery) location.hash = 'account';
+if (DB.user) syncProgress().then(() => { if (!location.hash || location.hash === '#home') route(); }).catch(() => {});
+let acctMode = 'in';
+function account(){
+  if (DB.user) {
+    const name = (DB.profile && DB.profile.display_name) || DB.user.email;
+    const inprog = L.books.map(b => ({b, p: prog(b)})).filter(x => x.p);
+    view.innerHTML = `<section class="band"><div class="wrap" style="max-width:720px"><div class="pnl page">
+      <div class="me">
+        <div class="mepic">${avatar(DB.profile && DB.profile.avatar_url, name, 'lg')}
+          <label class="btn-c mt-2">Change photo<input type="file" accept="image/*" id="picIn" hidden></label></div>
+        <div class="meinfo">
+          <span class="cap">${DB.isAuthor ? 'Author' : 'Reader'}</span>
+          <h1 class="sec mt-2">Hi, ${esc(name)}!</h1>
+          <p style="color:var(--mute);font-weight:700">${esc(DB.user.email)}</p>
+          <label class="fld"><span>Display name (shows on your comments)</span><input id="nameIn" value="${esc(name)}" maxlength="40"></label>
+          <button class="btn-c" id="nameBtn">Save name</button> <span id="meMsg" class="fw-bold"></span>
+        </div>
+      </div>
+      <h2 class="bang mt-4" style="font-size:28px">Your reading</h2>
+      ${inprog.length ? inprog.map(({b, p}) => `<a class="d-block text-decoration-none mb-3" style="color:var(--ink)" href="${resumeHref(b, p)}"><b>${esc(b.title)}</b>
+        <div class="mrow">${meter(p.pct)}<b>${p.pct}%</b></div></a>`).join('') : '<p>No books started yet.</p>'}
+      ${DB.recovery ? `<div class="mt-4"><label class="fld"><span>Set a new password</span><input id="newPw" type="password" autocomplete="new-password"></label>
+        <button class="btn-c cyan" id="newPwBtn">Save new password</button> <span id="pwMsg" class="fw-bold ms-2"></span></div>` : ''}
+      <div class="acts mt-4">${DB.isAuthor ? '<a class="btn-c red" href="#studio">Author Studio</a>' : ''}
+      <button class="btn-c" id="outBtn">Sign out</button></div></div></div></section>`;
+    document.getElementById('outBtn').onclick = async () => { await DB.signOut(); location.hash = 'home'; location.reload(); };
+    const meMsg = t => document.getElementById('meMsg').textContent = t;
+    document.getElementById('nameBtn').onclick = async () => {
+      const v = document.getElementById('nameIn').value.trim(); if (!v) return meMsg('Type a name first.');
+      try { await DB.updateName(v); meMsg('✓ Saved'); acctBtn.innerHTML = avatar(DB.profile.avatar_url, v, 'sm') + esc(v.split(' ')[0]); } catch(e) { meMsg("Couldn't save. Try again."); }
+    };
+    document.getElementById('picIn').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image(), u = URL.createObjectURL(f);
+      img.onload = () => {
+        const S = 300, cv = document.createElement('canvas'); cv.width = cv.height = S;
+        const k = Math.max(S / img.width, S / img.height), w = img.width * k, h = img.height * k;
+        cv.getContext('2d').drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+        URL.revokeObjectURL(u); meMsg('Uploading…');
+        cv.toBlob(async blob => {
+          try {
+            const url = await DB.uploadAvatar(blob);
+            if (DB.isAuthor) { L.authorAvatar = url; await DB.saveSettings(L); }
+            account(); acctBtn.innerHTML = avatar(url, myName(), 'sm') + esc(myName().split(' ')[0]);
+          } catch(err) { meMsg("Couldn't upload that picture. Try another one."); }
+        }, 'image/jpeg', 0.85);
+      };
+      img.onerror = () => meMsg("That file isn't a picture we can open. Try a JPG or PNG.");
+      img.src = u;
+    };
+    const np = document.getElementById('newPwBtn');
+    if (np) np.onclick = async () => {
+      const v = document.getElementById('newPw').value, m = document.getElementById('pwMsg');
+      if (v.length < 6) { m.textContent = 'Use 6+ characters.'; return; }
+      try { await DB.updatePassword(v); DB.recovery = false; m.textContent = '✓ Password updated'; } catch(e) { m.textContent = e.message; }
+    };
+    return;
+  }
+  const up = acctMode === 'up';
+  view.innerHTML = `<section class="band"><div class="wrap" style="max-width:560px"><form class="pnl page" id="authForm" novalidate>
+    <div class="chips mb-4" style="margin-top:0">
+      <button type="button" class="chip" data-m="in" aria-pressed="${!up}">Sign in</button>
+      <button type="button" class="chip" data-m="up" aria-pressed="${up}">Create account</button></div>
+    <h1 class="sec">${up ? 'Join the library' : 'Welcome back'}</h1>
+    <p style="color:var(--mute);font-weight:700">${up ? 'Free. Your reading progress follows you to any device.' : 'Sign in to pick up right where you left off.'}</p>
+    ${DB.configured ? '' : '<p class="cap" style="display:block">Preview: sign-in turns on after the database setup in START HERE.txt, part 1.</p>'}
+    ${up ? `<label class="fld"><span>Your name</span><input id="aName" autocomplete="name"></label>` : ''}
+    <label class="fld"><span>Email</span><input id="aEmail" type="email" autocomplete="email"></label>
+    <label class="fld"><span>Password${up ? ' (at least 6 characters)' : ''}</span><input id="aPw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}"></label>
+    <p id="aMsg" class="fw-bold" style="min-height:1.5em" aria-live="polite"></p>
+    <div class="acts"><button class="btn-c red" type="submit">${up ? 'Create account' : 'Sign in'}</button>
+    ${up ? '' : '<button type="button" class="btn-link back" id="forgot">Forgot password?</button>'}</div>
+  </form></div></section>`;
+  view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { acctMode = b.dataset.m; account(); });
+  const msg = (t, bad) => { const m = document.getElementById('aMsg'); m.textContent = t; m.style.color = bad ? 'var(--red)' : 'var(--cyan)'; };
+  const fg = document.getElementById('forgot');
+  if (fg) fg.onclick = async () => {
+    const em = document.getElementById('aEmail').value.trim(); if (!em) return msg('Type your email first.', true);
+    try { await DB.resetPassword(em); msg('Check your email for a reset link.'); } catch(e) { msg(e.message, true); }
+  };
+  document.getElementById('authForm').onsubmit = async e => {
+    e.preventDefault();
+    const em = document.getElementById('aEmail').value.trim(), pw = document.getElementById('aPw').value;
+    if (!em || pw.length < 6) return msg('Enter your email and a password of 6+ characters.', true);
+    if (!DB.configured) return msg('This is a preview. Sign-in starts working once the site is connected to its database (START HERE.txt, part 1).', true);
+    msg(up ? 'Creating your account…' : 'Signing in…');
+    try {
+      if (up) {
+        const nm = document.getElementById('aName').value.trim() || em.split('@')[0];
+        const live = await DB.signUp(nm, em, pw);
+        if (!live) { msg('Almost done! Check your email and tap the link to confirm, then sign in.'); return; }
+      } else await DB.signIn(em, pw);
+      location.hash = 'home'; location.reload();
+    } catch(err) { msg(err.message || 'Something went wrong. Try again.', true); }
+  };
+}
+
+let wasStudio = false;
+function route(){
+  const h = location.hash.slice(1); let m;
+  if (wasStudio && h !== 'studio') { location.reload(); return; }
+  view.oninput = view.onchange = view.onclick = null; window.onscroll = null; window.onkeydown = null;
+  wasStudio = h === 'studio';
+  document.getElementById('draftNote').hidden = !draft || wasStudio;
+  if (wasStudio) {
+    if (DB.configured && !DB.isAuthor) view.innerHTML = `<section class="band"><div class="wrap" style="max-width:640px"><div class="pnl page">
+      <h1 class="sec">Author Studio</h1><p class="fw-bold">Only the author can open the Studio. ${DB.user ? "This account isn't set as an author." : 'Sign in with the author account first.'}</p>
+      <a class="btn-c red" href="#account">${DB.user ? 'Your account' : 'Sign in'}</a></div></div></section>`;
+    else window.studio(view);
+    window.scrollTo(0,0); return;
+  }
+  if (h === 'account') account();
+  else if ((m = h.match(/^read-(.+?)-(\d+)(?:-(end|resume))?$/))) reader(m[1], +m[2], m[3]);
+  else if ((m = h.match(/^book-(.+)$/))) book(m[1]);
+  else home();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+
+route();
+
+/* install button + offline */
+const btn = document.getElementById('installBtn'), tip = document.getElementById('tip');
+let deferred = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) btn.hidden = false;
+btn.addEventListener('click', async () => {
+  if (deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred = null; btn.hidden = true; }
+  else { tip.textContent = 'To install: tap Share, then "Add to Home Screen".'; tip.hidden = false; setTimeout(() => tip.hidden = true, 6000); }
+});
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){} }
+})();
+</script>
+</body>
+</html>

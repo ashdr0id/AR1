@@ -1,0 +1,84 @@
+ARL — SETUP GUIDE
+=================
+Three parts, about 35 minutes total, all free. Do them on a computer.
+
+PART 1: CREATE THE DATABASE (Supabase, ~15 min)
+-----------------------------------------------
+This is what gives the site sign-ins, saved reading progress
+and uploads, like Wattpad.
+
+1. Go to supabase.com and sign up (free, no card).
+2. Click "New project". Name it "arl", make up a database
+   password (save it somewhere), pick the region closest to you,
+   then "Create new project". Wait ~2 minutes.
+3. In the left menu open "SQL Editor" -> "New query".
+   Open setup.sql from this folder, copy ALL of it, paste it in,
+   and click "Run". It should say "Success".
+   (Already ran an older setup.sql? Just run the new one again.
+   It's safe and adds the new features.)
+4. In the left menu open "Project Settings" -> "API" (or "Data API").
+   Copy the "Project URL" and the "anon public" key.
+5. Open config.js from this folder in Dreamweaver or Notepad and
+   paste them between the quotes:
+     supabaseUrl: "https://xxxx.supabase.co",
+     supabaseAnonKey: "eyJhbGciOi....",
+   Save the file.
+   (The anon key is meant to be public. The security rules from
+   setup.sql are what protect the books.)
+
+PART 2: PUT THE SITE ONLINE (GitHub Pages, ~10 min)
+---------------------------------------------------
+1. Make a free account at github.com.
+2. Click "+" (top right) -> "New repository". Name it "arl",
+   set it to Public, click "Create repository".
+3. Click "uploading an existing file". Drag in EVERYTHING from
+   this folder (including the icons and covers folders and the
+   config.js you just edited). Click "Commit changes".
+4. Settings -> Pages. Under "Branch" pick "main" and "/ (root)",
+   then Save. After 1–2 minutes the site is live at:
+     https://YOUR-USERNAME.github.io/arl/
+5. Back in Supabase: "Authentication" -> "URL Configuration".
+   Set "Site URL" to that link (and add it under Redirect URLs).
+   This makes the confirm-your-email links open the site.
+
+PART 3: MAKE ALEXANDER THE AUTHOR (~2 min)
+------------------------------------------
+1. On the live site, tap "Sign in" -> "Create account" and make
+   his account with HIS email (he can also do this himself).
+   Confirm it from the email.
+2. In Supabase -> SQL Editor -> New query, run this one line
+   with his email:
+     update public.profiles set role = 'author'
+       where id = (select id from auth.users where email = 'HIS-EMAIL');
+3. Refresh the site. He now sees "Author Studio" at the bottom.
+
+HOW HE WRITES AND PUBLISHES (like Wattpad)
+-------------------------------------------
+1. Sign in, tap "Author Studio" at the bottom of the site.
+   That opens "My Stories".
+2. "Edit story details": cover, title, description, genre, tags,
+   Ongoing/Completed. Tap Save.
+3. "+ New part" (or "Continue writing") opens the writing page:
+   type a part title and the text, use B / I / U, center and
+   scene breaks. "Save" keeps it as a Draft that readers can't see.
+   "Publish" puts it live with today's date.
+4. Already wrote it in Word? On the story page tap
+   "Import from Word or .txt". Parts come in as drafts.
+   Then "Publish all drafts", or publish them one by one.
+
+WHAT READERS GET
+----------------
+- Free accounts with any profile picture they want
+  (tap their name at the top -> "Change photo").
+- A Wattpad-style reading page: scroll to read, pick any part
+  from the menu at the top, and "Aa" for text size, Light /
+  Sepia / Dark themes, or Book mode with page turns.
+- Vote on parts and leave comments (with their profile picture).
+- Their spot is saved automatically. "Continue reading" opens
+  the exact spot they stopped, on any device they sign in on,
+  with a percent read on every book.
+- Install as an app: open the site on a phone and tap
+  "Get the app" (or browser menu -> Add to Home screen).
+
+Optional: a custom domain (like arlbooks.com, about $10–20/year)
+goes in GitHub -> Settings -> Pages -> Custom domain.
